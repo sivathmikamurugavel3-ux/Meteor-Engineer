@@ -1,92 +1,193 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#07101d">
-  <meta name="description" content="Tune the mirrors, steady the crystal, and restore an ancient celestial machine.">
-  <title>Orrery Catoptric — G1194</title>
-  <link rel="stylesheet" href="style.css">
-</head>
-<body>
-  <main class="game-shell">
-    <header class="topbar">
-      <a class="wordmark" href="#" aria-label="Orrery Catoptric home" id="home-link">
-        <span class="brand-mark" aria-hidden="true">✧</span>
-        <span>ASTRAL <b>WORKSHOP</b></span>
-      </a>
-      <div class="topbar-center"><span class="live-dot"></span> FIELD OPERATION <span class="topbar-divider">/</span> <span id="header-mission">G1194 · ORRERY CATOPTRIC</span></div>
-      <button class="icon-button sound-toggle" id="sound-button" type="button" aria-label="Turn sound off" title="Sound on">♫ <span>SOUND ON</span></button>
-    </header>
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#050914">
+    <meta name="description" content="Meteor Engineer — defend the space station.">
+    <title>METEOR ENGINEER — DEFEND THE SPACE STATION</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="game.js" defer></script>
+  </head>
+  <body>
+    <main class="game-shell">
+      <header class="topbar">
+        <a class="brand-mark" href="#" aria-label="Meteor Engineer home">
+          <span class="brand-icon" aria-hidden="true"><span>M</span></span>
+          <span class="brand-name">METEOR<span> / </span>ENGINEER</span>
+        </a>
 
-    <section class="game-layout" aria-label="Orrery Catoptric game">
-      <section class="play-column">
-        <div class="mission-strip">
-          <div class="mission-name"><span class="eyebrow">CURRENT EXPEDITION</span><strong id="level-heading">THE CELESTIAL ENGINE</strong></div>
-          <div class="mission-progress"><span class="eyebrow">RESTORATION</span><span class="progress-label" id="progress-label">Awaiting ignition</span><div class="progress-track"><span id="mission-progress"></span></div></div>
-          <div class="mission-actions">
-            <button class="text-button mission-restart" id="restart-button" type="button" hidden>↻ RESTART</button>
-            <button class="pause-button" id="pause-button" type="button" aria-label="Pause game" title="Pause (Esc)" hidden>Ⅱ</button>
+        <section class="hud" aria-label="Mission status">
+          <div class="hud-item">
+            <span class="hud-label">Score</span>
+            <span class="hud-value" id="scoreValue">000000</span>
+            <span class="hud-detail" aria-label="Best score">PB <span id="bestScoreValue">000000</span></span>
           </div>
+          <div class="hud-item">
+            <span class="hud-label">Lives</span>
+            <span class="hud-value" id="livesValue">03</span>
+          </div>
+          <div class="hud-item">
+            <span class="hud-label">Wave</span>
+            <span class="hud-value" id="waveValue">01</span>
+            <span class="hud-detail" aria-label="Survival time">T <span id="survivalTimeValue">00:00</span></span>
+          </div>
+          <div class="hud-item">
+            <span class="hud-label">Barrier</span>
+            <span class="hud-value" id="barrierCooldownValue">READY</span>
+          </div>
+        </section>
+      </header>
+
+      <section class="mission-scene" aria-label="Meteor Engineer mission scene">
+        <div class="scene-vignette" aria-hidden="true"></div>
+        <div class="wave-announcement" id="waveAnnouncement" aria-live="polite" aria-atomic="true" hidden>
+          <strong id="waveAnnouncementTitle">WAVE 01</strong>
+          <span id="waveAnnouncementDetail">DEFENSE SYSTEMS ONLINE</span>
         </div>
-        <div class="canvas-wrap">
-          <canvas id="game-canvas" width="1000" height="680" tabindex="0" aria-label="Interactive celestial orrery. Select and rotate mirrors, and balance the crystal."></canvas>
-          <div class="canvas-vignette" aria-hidden="true"></div>
-          <div class="tutorial-banner" id="tutorial-banner" hidden></div>
-          <div class="canvas-caption" id="canvas-caption"><span class="caption-glyph">✦</span> AN ANCIENT MACHINE, WAITING FOR THE LIGHT</div>
-          <div class="selection-chip" id="selection-chip" hidden><span>Mirror</span> <b id="selected-mirror">I</b> <span id="mirror-mode-label">· A/D BALANCE · Q/E TUNE</span></div>
+
+        <div class="menu-content">
+          <p class="eyebrow"><span class="eyebrow-line"></span> DEEP SPACE DEFENSE SYSTEMS</p>
+          <h1>METEOR<br><span>ENGINEER</span></h1>
+          <p class="subtitle">DEFEND THE SPACE STATION</p>
+          <p class="menu-description">The frontier is quiet. That never lasts.</p>
+          <div class="menu-actions">
+            <button class="button button-primary" id="startButton" type="button">
+              <span class="button-icon" aria-hidden="true">▶</span>
+              <span id="startButtonLabel">Start Mission</span>
+            </button>
+            <button class="button button-secondary" id="helpButton" type="button">
+              How to Play
+              <span class="button-arrow" aria-hidden="true">↗</span>
+            </button>
+            <button class="button button-secondary sound-toggle" id="soundToggleButton" type="button" aria-pressed="false" aria-label="Mute audio">
+              <span aria-hidden="true">♪</span>
+              <span id="soundToggleLabel">Sound On</span>
+            </button>
+            <button class="button button-secondary" id="pauseButton" type="button" aria-pressed="false" hidden>
+              Pause Mission
+            </button>
+            <button class="button button-secondary" id="buildBarrierButton" type="button" hidden>
+              Build Barrier
+            </button>
+          </div>
+          <p class="status-message" id="statusMessage" aria-live="polite">
+            <span class="status-dot" aria-hidden="true"></span>
+            <span id="statusText">MISSION SYSTEMS STANDBY</span>
+          </p>
         </div>
-        <div class="control-legend">
-          <div><kbd>CLICK</kbd><span>Select mirror</span></div>
-          <div><kbd>Q</kbd><kbd>E</kbd><kbd>M</kbd><span>Tune / swap A·D</span></div>
-          <div><kbd>←</kbd><kbd>→</kbd><span>Balance crystal</span></div>
-          <div><kbd>SPACE</kbd><span>Pause</span></div>
+
+        <div class="station-caption" aria-hidden="true">
+          <span class="caption-line"></span>
+          <span>HELIOS STATION <small>— ORBITAL DEFENSE PLATFORM</small></span>
+        </div>
+
+        <canvas
+          id="gameCanvas"
+          width="960"
+          height="540"
+          aria-label="Deep-space scene with meteors, energy barriers, stars, distant planets, and a space station."
+        >
+          Your browser does not support the HTML canvas element.
+        </canvas>
+      </section>
+
+      <footer class="footer-note">
+        <span>SECTOR 07</span>
+        <span class="footer-separator" aria-hidden="true">/</span>
+        <span>OUTER RIM</span>
+        <span class="footer-coordinates">
+          <span class="integrity-label">STATION INTEGRITY</span>
+          <strong class="integrity-value" id="stationHealthValue">100%</strong>
+          <span
+            class="integrity-track"
+            id="stationHealthMeter"
+            role="meter"
+            aria-label="Station integrity"
+            aria-valuemin="0"
+            aria-valuemax="100"
+            aria-valuenow="100"
+          ><span id="stationHealthBar"></span></span>
+          <span class="station-condition" id="stationCondition">NOMINAL</span>
+        </span>
+      </footer>
+    </main>
+
+    <dialog class="help-modal" id="helpModal" aria-labelledby="modalTitle">
+      <div class="modal-content">
+        <div class="modal-topline">
+          <span class="modal-kicker">MISSION BRIEFING / 01</span>
+          <button class="modal-close" id="closeHelpButton" type="button" aria-label="Close How to Play">×</button>
+        </div>
+        <div class="modal-emblem" aria-hidden="true">✦</div>
+        <h2 id="modalTitle">HOW TO PLAY</h2>
+        <p class="modal-subtitle">YOUR POST. YOUR STATION. YOUR MISSION.</p>
+        <div class="briefing-rule"></div>
+        <p class="modal-copy">
+          Defend the station from incoming meteors. Block a meteor with a barrier to score
+          points, and survive each 20-second wave for a bonus. Later waves bring faster
+          attacks and occasional heavy meteors.
+        </p>
+        <div class="briefing-objective">
+          <span class="objective-icon" aria-hidden="true">◎</span>
+          <span><strong>PRIMARY OBJECTIVE</strong><br>Protect the station. Don't let it fall.</span>
+        </div>
+        <div class="briefing-controls" aria-label="Game controls">
+          <p><kbd>BUILD</kbd><span>Enter barrier placement mode and aim with your mouse or touch.</span></p>
+          <p><kbd>CLICK / TAP</kbd><span>Lock an arc on the scene, then press Confirm Barrier to deploy.</span></p>
+          <p><kbd>P / ESC</kbd><span>Pause or resume the mission / cancel barrier placement.</span></p>
+        </div>
+        <p class="modal-footnote">
+          Each barrier can stop three impacts, lasts up to 15 seconds, and has a 5-second cooldown.
+        </p>
+        <button class="button button-primary modal-acknowledge" id="acknowledgeButton" type="button">Understood</button>
+      </div>
+    </dialog>
+
+    <dialog class="mission-state-screen" id="missionStateScreen">
+      <section class="state-card" id="pauseScreen" aria-labelledby="pauseScreenTitle" hidden>
+        <p class="state-kicker">DEFENSE SYSTEMS / STANDBY</p>
+        <h2 id="pauseScreenTitle">MISSION PAUSED</h2>
+        <p class="state-copy">The station is holding. Resume when you are ready.</p>
+        <div class="state-actions">
+          <button class="button button-primary" id="resumeMissionButton" type="button">Resume Mission</button>
+          <button class="button button-secondary" id="pauseMainMenuButton" type="button">Main Menu</button>
+          <button class="button button-secondary pause-sound-toggle" id="pauseSoundToggleButton" type="button" aria-pressed="false" aria-label="Mute audio">
+            <span aria-hidden="true">♪</span>
+            <span id="pauseSoundToggleLabel">Sound On</span>
+          </button>
         </div>
       </section>
 
-      <aside class="dashboard" aria-label="Mission dashboard">
-        <section class="resource-panel">
-          <div class="panel-heading"><span>FLIGHT INSTRUMENTS</span><span class="panel-index">01 — 03</span></div>
-          <div class="resource-item" id="energy-resource">
-            <div class="resource-title"><span class="resource-icon sun-icon">☼</span><span>SOLAR ENERGY<small>Reserve / beam tuning</small></span><b id="energy-value">—</b></div>
-            <div class="meter"><span id="energy-meter" class="meter-fill energy-fill" role="progressbar" aria-label="Solar energy" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></span></div>
-          </div>
-          <div class="resource-item" id="stability-resource">
-            <div class="resource-title"><span class="resource-icon crystal-icon">◇</span><span>CRYSTAL STABILITY<small>Payload equilibrium</small></span><b id="stability-value">—</b></div>
-            <div class="meter"><span id="stability-meter" class="meter-fill stability-fill" role="progressbar" aria-label="Crystal stability" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></span></div>
-          </div>
-          <div class="resource-item" id="power-resource">
-            <div class="resource-title"><span class="resource-icon power-icon">⌁</span><span>MECHANICAL POWER<small>Clockwork reserve</small></span><b id="power-value">—</b></div>
-            <div class="meter"><span id="power-meter" class="meter-fill power-fill" role="progressbar" aria-label="Mechanical power" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></span></div>
-          </div>
-        </section>
-
-        <section class="objective-panel">
-          <div class="panel-heading"><span>MISSION DIRECTIVE</span><span class="target-icon">◎</span></div>
-          <h2 id="objective-title">Await the signal</h2>
-          <p id="objective-copy">The observatory is dormant. Begin an expedition to bring its ancient mechanism to life.</p>
-          <div class="receiver-list" id="receiver-list"></div>
-        </section>
-
-        <section class="telemetry-panel">
-          <div class="panel-heading"><span>ORBITAL TELEMETRY</span><span class="telemetry-live"><i></i> LIVE</span></div>
-          <div class="telemetry-line"><span>ORRERY PHASE</span><b id="phase-value">—</b></div>
-          <div class="telemetry-line"><span>CRYSTAL DRIFT</span><b id="drift-value">—</b></div>
-          <div class="event-alert" id="event-alert"><span>✧</span><span id="event-text">All orbital paths nominal</span></div>
-        </section>
-
-        <div class="side-actions">
-          <span class="high-score">BEST <b id="high-score">000000</b></span>
+      <section class="state-card" id="gameOverScreen" aria-labelledby="gameOverTitle" hidden>
+        <p class="state-kicker state-kicker-danger">MISSION REPORT / FAILED</p>
+        <h2 id="gameOverTitle">STATION LOST</h2>
+        <p class="state-copy">The defense line has fallen. Review your mission stats and redeploy.</p>
+        <div class="run-stats">
+          <div><span>FINAL SCORE</span><strong id="finalScoreValue">000000</strong></div>
+          <div><span>BEST SCORE</span><strong id="finalBestScoreValue">000000</strong></div>
+          <div><span>WAVES SURVIVED</span><strong id="finalWavesValue">00</strong></div>
         </div>
-        <div class="dashboard-footer">OBSERVATORY ARCHIVE <span>·</span> VOL. G1194</div>
-      </aside>
-    </section>
+        <div class="state-actions">
+          <button class="button button-primary" id="restartMissionButton" type="button">Restart Mission</button>
+          <button class="button button-secondary" id="returnToMenuButton" type="button">Return to Main Menu</button>
+        </div>
+      </section>
 
-    <footer class="site-footer"><span>DESIGNED FOR THE PATIENT EYE</span><span>✧</span><span>NO TWO ORBITS THE SAME</span><span class="footer-right">© ASTRAL WORKSHOP · 1894 / 2026</span></footer>
-
-    <div class="screen-layer" id="screen-layer" aria-live="polite"></div>
-    <div class="toast" id="toast" role="status" aria-live="assertive"></div>
-  </main>
-  <script src="game.js"></script>
-</body>
+      <section class="state-card" id="victoryScreen" aria-labelledby="victoryTitle" hidden>
+        <p class="state-kicker">MISSION REPORT / COMPLETE</p>
+        <h2 id="victoryTitle">SECTOR SECURED</h2>
+        <p class="state-copy" id="victoryCopy">Five waves defended. Helios Station is safe—for now.</p>
+        <div class="run-stats">
+          <div><span>FINAL SCORE</span><strong id="victoryScoreValue">000000</strong></div>
+          <div><span>BEST SCORE</span><strong id="victoryBestScoreValue">000000</strong></div>
+          <div><span>WAVES CLEARED</span><strong id="victoryWavesValue">05</strong></div>
+        </div>
+        <div class="state-actions">
+          <button class="button button-primary" id="victoryRestartButton" type="button">Restart Mission</button>
+          <button class="button button-secondary" id="victoryMenuButton" type="button">Return to Main Menu</button>
+        </div>
+      </section>
+    </dialog>
+  </body>
 </html>
