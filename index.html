@@ -35,11 +35,22 @@
               <div class="settings-panel">
                 <p class="settings-panel__eyebrow">DISPLAY OPTIONS</p>
                 <label class="motion-setting">
-                  <input class="motion-toggle" type="checkbox">
+                  <input id="sound-toggle" class="setting-toggle" type="checkbox">
                   <span class="motion-setting__switch" aria-hidden="true"></span>
-                  <span>Reduce ambient motion</span>
+                  <span>Sound effects</span>
                 </label>
-                <p class="settings-panel__hint">Turn off drifting stars and menu effects.</p>
+                <label class="motion-setting">
+                  <input id="music-toggle" class="setting-toggle" type="checkbox">
+                  <span class="motion-setting__switch" aria-hidden="true"></span>
+                  <span>Ambient music</span>
+                </label>
+                <label class="motion-setting">
+                  <input id="animation-toggle" class="setting-toggle animation-toggle" type="checkbox" checked>
+                  <span class="motion-setting__switch" aria-hidden="true"></span>
+                  <span>Animations</span>
+                </label>
+                <p class="settings-panel__hint">Settings are saved for this browser session.</p>
+                <p class="settings-panel__status" id="settings-status" role="status" aria-live="polite"></p>
               </div>
             </details>
           </div>
@@ -72,20 +83,20 @@
           <article class="briefing-card">
             <span class="briefing-card__number">01</span>
             <h2>Protect the station</h2>
-            <p>Meteors threaten the station from every direction. Your energy barriers are its first line of defense.</p>
+            <p>Incoming meteors threaten the station from every direction. Prevent impacts from damaging the station.</p>
           </article>
           <article class="briefing-card">
             <span class="briefing-card__number">02</span>
-            <h2>Spend energy wisely</h2>
-            <p>Barriers use station energy. Watch your reserves and choose when and where to reinforce your defenses.</p>
+            <h2>Build temporary barriers</h2>
+            <p>Raise energy barriers to intercept meteors. They only last briefly, so time each defense carefully.</p>
           </article>
           <article class="briefing-card">
             <span class="briefing-card__number">03</span>
-            <h2>Hold your ground</h2>
-            <p>Keep station health above zero, earn points, and survive each level to complete the mission.</p>
+            <h2>Manage energy. Survive waves.</h2>
+            <p>Use your available energy wisely. Keep station health above zero as increasingly difficult meteor waves arrive.</p>
           </article>
         </div>
-        <button class="button button--primary" id="briefing-back-button" type="button"><span>Return to menu</span><span class="button__arrow" aria-hidden="true">→</span></button>
+        <button class="button button--primary" id="briefing-back-button" type="button"><span>Back to menu</span><span class="button__arrow" aria-hidden="true">→</span></button>
       </section>
 
       <section class="screen arena-screen" id="arena" data-screen="arena" aria-labelledby="arena-title" hidden>
@@ -99,7 +110,7 @@
         <div class="hud" aria-label="Mission status">
           <div class="hud-card"><span class="hud-card__label">Score</span><strong id="score-value">000000</strong></div>
           <div class="hud-card"><span class="hud-card__label">Station health</span><strong><span id="health-value">100</span><small>%</small></strong><div class="meter"><span id="health-meter"></span></div></div>
-          <div class="hud-card"><span class="hud-card__label">Energy</span><strong><span id="energy-value">100</span><small>%</small></strong><div class="meter meter--energy"><span id="energy-meter"></span></div></div>
+          <div class="hud-card"><span class="hud-card__label">Barrier energy</span><strong><span id="energy-value">100</span><small>%</small></strong><div class="meter meter--energy"><span id="energy-meter"></span></div></div>
           <div class="hud-card"><span class="hud-card__label">Level</span><strong id="level-value">01</strong></div>
         </div>
         <div class="arena-frame">

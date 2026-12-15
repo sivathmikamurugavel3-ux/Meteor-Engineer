@@ -516,7 +516,10 @@ body::after {
 .motion-setting input:checked + .motion-setting__switch { border-color: var(--cyan); background: rgba(58, 181, 190, 0.25); }
 .motion-setting input:checked + .motion-setting__switch::after { background: var(--cyan); box-shadow: 0 0 9px rgba(118, 241, 237, 0.8); transform: translateX(15px); }
 .motion-setting input:focus-visible + .motion-setting__switch { outline: 2px solid var(--cyan); outline-offset: 3px; }
-.settings-panel__hint { margin: 12px 0 0 44px; color: #8493ad; font-size: 0.68rem; line-height: 1.5; }
+.settings-panel .motion-setting + .motion-setting { margin-top: 13px; }
+.settings-panel__hint { margin: 14px 0 0 44px; color: #8493ad; font-size: 0.68rem; line-height: 1.5; }
+.settings-panel__status { margin: 10px 0 0 44px; color: #ffb1a3; font-size: 0.67rem; line-height: 1.45; }
+.settings-panel__status:empty { display: none; }
 
 .menu-art {
   min-height: 510px;
@@ -727,16 +730,12 @@ body::after {
 .result-kicker { text-shadow: 0 0 15px rgba(255, 154, 100, 0.3); }
 .result-kicker--success { text-shadow: 0 0 15px rgba(118, 241, 237, 0.34); }
 
-body:has(.motion-toggle:checked)::before,
-body:has(.motion-toggle:checked)::after,
-body:has(.motion-toggle:checked) .menu-art::before,
-body:has(.motion-toggle:checked) .menu-art::after,
-body:has(.motion-toggle:checked) .orbit,
-body:has(.motion-toggle:checked) .planet,
-body:has(.motion-toggle:checked) .station-art,
-body:has(.motion-toggle:checked) .meteor-art,
-body:has(.motion-toggle:checked) .topbar__signal span {
-  animation: none;
+body:has(.animation-toggle:not(:checked)) *,
+body:has(.animation-toggle:not(:checked)) *::before,
+body:has(.animation-toggle:not(:checked)) *::after {
+  animation: none !important;
+  scroll-behavior: auto !important;
+  transition: none !important;
 }
 
 @keyframes star-drift {

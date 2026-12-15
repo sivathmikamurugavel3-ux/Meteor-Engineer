@@ -5,8 +5,18 @@ const gameState = {
   health: 100,
   energy: 100,
   level: 1,
-  currentScreen: "menu"
+  currentScreen: "menu",
+  settings: {
+    sound: false,
+    music: false,
+    animations: true
+  }
 };
+
+const settingsStorageKey = "meteor-engineer-settings";
+let gameInitialized = false;
+let audioContext = null;
+let musicNodes = null;
 
 const screenIds = {
   menu: "main-menu",
@@ -73,6 +83,156 @@ function updateResultScores() {
   const formattedScore = String(gameState.score).padStart(6, "0");
   getElement("game-over-score").textContent = formattedScore;
   getElement("victory-score").textContent = formattedScore;
+}
+
+function setSettingsStatus(message) {
+  getElement("settings-status").textContent = message;
+}
+
+function loadSettings() {
+  try {
+    const storedSettings = window.sessionStorage.getItem(settingsStorageKey);
+    if (!storedSettings) {
+      return;
+    }
+
+    const settings = JSON.parse(storedSettings);
+    if (!settings || typeof settings !== "object" || Array.isArray(settings)) {
+      throw new Error("Saved settings have an invalid format.");
+    }
+
+    Object.keys(gameState.settings).forEach((key) => {
+      if (typeof settings[key] === "boolean") {
+        gameState.settings[key] = settings[key];
+      }
+    });
+  } catch (error) {
+    setSettingsStatus(`Settings could not be restored: ${error.message}`);
+  }
+}
+
+function saveSettings() {
+  try {
+    window.sessionStorage.setItem(settingsStorageKey, JSON.stringify(gameState.settings));
+    setSettingsStatus("");
+  } catch (error) {
+    setSettingsStatus(`Settings could not be saved: ${error.message}`);
+  }
+}
+
+function applySettingsToControls() {
+  getElement("sound-toggle").checked = gameState.settings.sound;
+  getElement("music-toggle").checked = gameState.settings.music;
+  getElement("animation-toggle").checked = gameState.settings.animations;
+}
+
+function getAudioContext() {
+  const AudioContextConstructor = window.AudioContext || window.webkitAudioContext;
+  if (!AudioContextConstructor) {
+    throw new Error("Web Audio is not supported in this browser.");
+  }
+
+  if (!audioContext) {
+    audioContext = new AudioContextConstructor();
+  }
+  return audioContext;
+}
+
+async function resumeAudioContext() {
+  const context = getAudioContext();
+  if (context.state === "suspended") {
+    await context.resume();
+  }
+  return context;
+}
+
+async function playUiTone() {
+  if (!gameState.settings.sound) {
+    return;
+  }
+
+  try {
+    const context = await resumeAudioContext();
+    const oscillator = context.createOscillator();
+    const gain = context.createGain();
+    const now = context.currentTime;
+
+    oscillator.type = "sine";
+    oscillator.frequency.setValueAtTime(660, now);
+    oscillator.frequency.exponentialRampToValueAtTime(880, now + 0.055);
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.exponentialRampToValueAtTime(0.025, now + 0.012);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.12);
+    oscillator.connect(gain);
+    gain.connect(context.destination);
+    oscillator.addEventListener("ended", () => {
+      oscillator.disconnect();
+      gain.disconnect();
+    }, { once: true });
+    oscillator.start(now);
+    oscillator.stop(now + 0.13);
+  } catch (error) {
+    setSettingsStatus(`Sound is unavailable: ${error.message}`);
+  }
+}
+
+function stopAmbientMusic() {
+  if (!musicNodes) {
+    return;
+  }
+
+  musicNodes.oscillators.forEach((oscillator) => {
+    oscillator.stop();
+    oscillator.disconnect();
+  });
+  musicNodes.gain.disconnect();
+  musicNodes = null;
+}
+
+async function synchronizeAmbientMusic() {
+  if (!gameState.settings.music) {
+    stopAmbientMusic();
+    return;
+  }
+
+  try {
+    const context = await resumeAudioContext();
+    if (!gameState.settings.music || musicNodes) {
+      return;
+    }
+
+    const gain = context.createGain();
+    const now = context.currentTime;
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.exponentialRampToValueAtTime(0.009, now + 1);
+    gain.connect(context.destination);
+
+    const oscillators = [55, 82.41, 110].map((frequency, index) => {
+      const oscillator = context.createOscillator();
+      oscillator.type = index === 2 ? "triangle" : "sine";
+      oscillator.frequency.setValueAtTime(frequency, now);
+      oscillator.connect(gain);
+      oscillator.start(now);
+      return oscillator;
+    });
+    musicNodes = { oscillators, gain };
+  } catch (error) {
+    setSettingsStatus(`Music is unavailable: ${error.message}`);
+  }
+}
+
+function bindSetting(id, settingName) {
+  const input = getElement(id);
+  input.addEventListener("change", () => {
+    gameState.settings[settingName] = input.checked;
+    saveSettings();
+
+    if (settingName === "music") {
+      void synchronizeAmbientMusic();
+    } else if (settingName === "sound" && input.checked) {
+      void playUiTone();
+    }
+  });
 }
 
 function drawArena() {
@@ -148,9 +308,20 @@ function drawArena() {
 }
 
 function initializeGame() {
+  if (gameInitialized) {
+    return;
+  }
+  gameInitialized = true;
+
+  loadSettings();
+  applySettingsToControls();
   updateHud();
   updateResultScores();
   showScreen("menu");
+
+  bindSetting("sound-toggle", "sound");
+  bindSetting("music-toggle", "music");
+  bindSetting("animation-toggle", "animations");
 
   getElement("home-link").addEventListener("click", (event) => {
     event.preventDefault();
@@ -165,6 +336,16 @@ function initializeGame() {
   getElement("victory-restart-button").addEventListener("click", restartGame);
   getElement("victory-menu-button").addEventListener("click", returnToMainMenu);
 
+  document.addEventListener("click", (event) => {
+    if (event.target instanceof Element && event.target.closest(".button")) {
+      void playUiTone();
+    }
+  });
+  window.addEventListener("pointerdown", () => {
+    if (gameState.settings.music) {
+      void synchronizeAmbientMusic();
+    }
+  }, { passive: true });
   window.addEventListener("resize", () => {
     if (gameState.currentScreen === "arena") {
       drawArena();
