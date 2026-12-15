@@ -22,13 +22,26 @@
       <section class="screen menu-screen" id="main-menu" data-screen="menu" aria-labelledby="menu-title">
         <div class="menu-copy">
           <p class="eyebrow"><span class="eyebrow__line"></span> DEFENSE SYSTEMS // ONLINE</p>
-          <h1 id="menu-title">HOLD THE<br><span>LAST LINE.</span></h1>
+          <h1 id="menu-title">METEOR<br><span>ENGINEER</span></h1>
+          <p class="menu-tagline">DEFEND THE STATION.<br>SURVIVE THE COSMOS.</p>
           <p class="intro">The station is all that stands between your crew and the void. Engineer its defense. Make every unit of energy count.</p>
           <div class="menu-actions">
             <button class="button button--primary" id="start-button" type="button">
-              <span>Begin mission</span><span class="button__arrow" aria-hidden="true">→</span>
+              <span>Start mission</span><span class="button__arrow" aria-hidden="true">→</span>
             </button>
             <button class="button button--quiet" id="how-to-button" type="button">How to play <span aria-hidden="true">↗</span></button>
+            <details class="menu-settings">
+              <summary class="button button--quiet">Settings <span aria-hidden="true">+</span></summary>
+              <div class="settings-panel">
+                <p class="settings-panel__eyebrow">DISPLAY OPTIONS</p>
+                <label class="motion-setting">
+                  <input class="motion-toggle" type="checkbox">
+                  <span class="motion-setting__switch" aria-hidden="true"></span>
+                  <span>Reduce ambient motion</span>
+                </label>
+                <p class="settings-panel__hint">Turn off drifting stars and menu effects.</p>
+              </div>
+            </details>
           </div>
           <p class="menu-footnote"><span aria-hidden="true">✦</span> A station defense operation</p>
         </div>
@@ -37,6 +50,12 @@
           <div class="orbit orbit--inner"></div>
           <div class="planet"></div>
           <div class="planet__ring"></div>
+          <div class="station-art">
+            <span class="station-art__wing station-art__wing--left"></span>
+            <span class="station-art__wing station-art__wing--right"></span>
+            <span class="station-art__core"></span>
+          </div>
+          <div class="meteor-art"></div>
           <span class="art-label art-label--top">SECTOR 07 / KEPLER BELT</span>
           <span class="art-label art-label--bottom">STATION A-01 <i></i> OPERATIONAL</span>
           <span class="art-coordinate">06:42:18<br>23° 14′ N</span>
