@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#070b16">
+    <meta name="description" content="Build energy barriers and defend your space station in Meteor Engineer.">
+    <title>Meteor Engineer</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="game.js" defer></script>
+  </head>
+  <body>
+    <main class="game-shell" id="game">
+      <header class="topbar" aria-label="Game identity">
+        <a class="wordmark" id="home-link" href="#main-menu" aria-label="Meteor Engineer home">
+          <span class="wordmark__mark" aria-hidden="true">M</span>
+          <span>METEOR <strong>ENGINEER</strong></span>
+        </a>
+        <span class="topbar__signal"><span aria-hidden="true"></span> DEEP SPACE DIVISION</span>
+      </header>
+
+      <section class="screen menu-screen" id="main-menu" data-screen="menu" aria-labelledby="menu-title">
+        <div class="menu-copy">
+          <p class="eyebrow"><span class="eyebrow__line"></span> DEFENSE SYSTEMS // ONLINE</p>
+          <h1 id="menu-title">HOLD THE<br><span>LAST LINE.</span></h1>
+          <p class="intro">The station is all that stands between your crew and the void. Engineer its defense. Make every unit of energy count.</p>
+          <div class="menu-actions">
+            <button class="button button--primary" id="start-button" type="button">
+              <span>Begin mission</span><span class="button__arrow" aria-hidden="true">→</span>
+            </button>
+            <button class="button button--quiet" id="how-to-button" type="button">How to play <span aria-hidden="true">↗</span></button>
+          </div>
+          <p class="menu-footnote"><span aria-hidden="true">✦</span> A station defense operation</p>
+        </div>
+        <div class="menu-art" aria-hidden="true">
+          <div class="orbit orbit--outer"></div>
+          <div class="orbit orbit--inner"></div>
+          <div class="planet"></div>
+          <div class="planet__ring"></div>
+          <span class="art-label art-label--top">SECTOR 07 / KEPLER BELT</span>
+          <span class="art-label art-label--bottom">STATION A-01 <i></i> OPERATIONAL</span>
+          <span class="art-coordinate">06:42:18<br>23° 14′ N</span>
+        </div>
+      </section>
+
+      <section class="screen instructions-screen panel-screen" id="how-to-play" data-screen="instructions" aria-labelledby="instructions-title" hidden>
+        <div class="panel-heading">
+          <p class="eyebrow"><span class="eyebrow__line"></span> MISSION BRIEFING</p>
+          <h1 id="instructions-title">How to play</h1>
+          <p>Keep the station intact. Manage your resources. Stay sharp.</p>
+        </div>
+        <div class="briefing-grid">
+          <article class="briefing-card">
+            <span class="briefing-card__number">01</span>
+            <h2>Protect the station</h2>
+            <p>Meteors threaten the station from every direction. Your energy barriers are its first line of defense.</p>
+          </article>
+          <article class="briefing-card">
+            <span class="briefing-card__number">02</span>
+            <h2>Spend energy wisely</h2>
+            <p>Barriers use station energy. Watch your reserves and choose when and where to reinforce your defenses.</p>
+          </article>
+          <article class="briefing-card">
+            <span class="briefing-card__number">03</span>
+            <h2>Hold your ground</h2>
+            <p>Keep station health above zero, earn points, and survive each level to complete the mission.</p>
+          </article>
+        </div>
+        <button class="button button--primary" id="briefing-back-button" type="button"><span>Return to menu</span><span class="button__arrow" aria-hidden="true">→</span></button>
+      </section>
+
+      <section class="screen arena-screen" id="arena" data-screen="arena" aria-labelledby="arena-title" hidden>
+        <div class="arena-heading">
+          <div>
+            <p class="eyebrow"><span class="eyebrow__line"></span> DEFENSE SYSTEMS // ACTIVE</p>
+            <h1 id="arena-title">Station <span>A-01</span></h1>
+          </div>
+          <button class="button button--quiet arena-exit" id="arena-menu-button" type="button">Exit mission <span aria-hidden="true">↗</span></button>
+        </div>
+        <div class="hud" aria-label="Mission status">
+          <div class="hud-card"><span class="hud-card__label">Score</span><strong id="score-value">000000</strong></div>
+          <div class="hud-card"><span class="hud-card__label">Station health</span><strong><span id="health-value">100</span><small>%</small></strong><div class="meter"><span id="health-meter"></span></div></div>
+          <div class="hud-card"><span class="hud-card__label">Energy</span><strong><span id="energy-value">100</span><small>%</small></strong><div class="meter meter--energy"><span id="energy-meter"></span></div></div>
+          <div class="hud-card"><span class="hud-card__label">Level</span><strong id="level-value">01</strong></div>
+        </div>
+        <div class="arena-frame">
+          <canvas id="game-canvas" aria-label="Space station viewed against a starfield"></canvas>
+          <p class="arena-caption"><span aria-hidden="true">✦</span> SECTOR 07 <span class="arena-caption__divider">/</span> KEPLER BELT</p>
+        </div>
+        <p class="arena-note" role="status">Mission initialized. Command interface standing by.</p>
+      </section>
+
+      <section class="screen result-screen panel-screen" id="game-over" data-screen="game-over" aria-labelledby="game-over-title" hidden>
+        <p class="eyebrow"><span class="eyebrow__line"></span> MISSION REPORT</p>
+        <p class="result-kicker">SIGNAL LOST</p>
+        <h1 id="game-over-title">Station<br><span>compromised.</span></h1>
+        <p class="result-copy">The station could not withstand the meteor impact. The crew's signal has gone quiet.</p>
+        <p class="result-score">FINAL SCORE <strong id="game-over-score">000000</strong></p>
+        <div class="menu-actions">
+          <button class="button button--primary" id="game-over-restart-button" type="button"><span>Try again</span><span class="button__arrow" aria-hidden="true">→</span></button>
+          <button class="button button--quiet" id="game-over-menu-button" type="button">Main menu <span aria-hidden="true">↗</span></button>
+        </div>
+      </section>
+
+      <section class="screen result-screen panel-screen" id="victory" data-screen="victory" aria-labelledby="victory-title" hidden>
+        <p class="eyebrow"><span class="eyebrow__line"></span> MISSION REPORT</p>
+        <p class="result-kicker result-kicker--success">SIGNAL SECURE</p>
+        <h1 id="victory-title">The station<br><span>stands.</span></h1>
+        <p class="result-copy">You held the line. The crew is safe, and the Kepler Belt is clear.</p>
+        <p class="result-score">FINAL SCORE <strong id="victory-score">000000</strong></p>
+        <div class="menu-actions">
+          <button class="button button--primary" id="victory-restart-button" type="button"><span>Play again</span><span class="button__arrow" aria-hidden="true">→</span></button>
+          <button class="button button--quiet" id="victory-menu-button" type="button">Main menu <span aria-hidden="true">↗</span></button>
+        </div>
+      </section>
+
+      <footer class="footer"><span>METEOR ENGINEER <span class="footer__muted">/ G0195</span></span><span>BUILT FOR THE LONG WATCH <span aria-hidden="true">✦</span></span></footer>
+    </main>
+  </body>
+</html>
